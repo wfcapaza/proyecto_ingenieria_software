@@ -1,0 +1,27 @@
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">AutoTaller</div>
+    <nav>
+      @for (opcion of menu; track opcion.ruta) {
+        <a [routerLink]="opcion.ruta" routerLinkActive="activo">{{ opcion.texto }}</a>
+      }
+    </nav>
+  </aside>
+
+  <div class="contenido">
+    <header class="topbar">
+      <strong>Sistema del Taller Mecánico</strong>
+      <div class="usuario">
+        <div class="avatar">{{ inicial }}</div>
+        <div>
+          <strong>{{ auth.nombre }}</strong>
+          <small>{{ auth.rol }}</small>
+        </div>
+        <button class="btn btn-sec btn-peq" (click)="salir()">Cerrar sesión</button>
+      </div>
+    </header>
+    <main class="pagina">
+      <router-outlet />
+    </main>
+  </div>
+</div>

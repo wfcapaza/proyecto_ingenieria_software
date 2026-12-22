@@ -1,0 +1,36 @@
+<h2>Órdenes de servicio</h2>
+
+<div class="card">
+  <div class="fila">
+    <div><label>Buscar</label><input [(ngModel)]="buscar" placeholder="Placa o cliente"></div>
+    <div><label>Estado</label>
+      <select [(ngModel)]="estado"><option value="">Todos</option>@for (e of estados; track e) { <option [value]="e">{{ e }}</option> }</select>
+    </div>
+    <div class="fijo"><a class="btn btn-nar" routerLink="/ordenes/nueva">+ Nueva orden</a></div>
+  </div>
+</div>
+
+<div class="tabla-wrap">
+  <table>
+    <thead><tr><th>N.º</th><th>Cliente</th><th>Placa</th><th>Mecánico</th><th>Estado</th><th>Ingreso</th><th class="num">Total</th><th>Acciones</th></tr></thead>
+    <tbody>
+      @for (o of filtradas; track o.id) {
+        <tr>
+          <td>OS-{{ o.id }}</td><td>{{ o.cliente }}</td><td>{{ o.placa }}</td><td>{{ o.mecanico }}</td>
+          <td><span [class]="'badge ' + claseEstado(o.estado)">{{ o.estado }}</span></td>
+          <td>{{ o.ingreso }}</td><td class="num">{{ o.total.toFixed(2) }}</td>
+          <td><a [routerLink]="['/ordenes', o.id]">Ver</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="8">No hay órdenes con ese filtro</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="paginacion">
+  <small>Mostrando {{ filtradas.length }} órdenes</small>
+  @for (p of paginas; track p) {
+    <button [class.activo]="p === paginaActual" (click)="paginaActual = p">{{ p }}</button>
+  }
+</div>

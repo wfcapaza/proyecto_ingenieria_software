@@ -1,0 +1,52 @@
+<h2>Dashboard de gestión</h2>
+
+<div class="card">
+  <div class="fila">
+    <div><label>Desde</label><input type="date" [(ngModel)]="desde"></div>
+    <div><label>Hasta</label><input type="date" [(ngModel)]="hasta"></div>
+    <div class="fijo"><button class="btn" (click)="filtrar()">Filtrar</button></div>
+  </div>
+</div>
+
+<div class="kpis">
+  @for (k of indicadores; track k.texto) {
+    <div class="kpi"><strong>{{ k.valor }}</strong><span>{{ k.texto }}</span></div>
+  }
+</div>
+
+<div class="dos-col">
+  <div class="card">
+    <h3>Ingresos por mes (miles de S/)</h3>
+    <div class="barras">
+      @for (i of ingresosPorMes; track i.mes) {
+        <div class="b">
+          <div [style.height.%]="(i.valor / maximo) * 100"></div>
+          <span>{{ i.mes }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Órdenes por estado</h3>
+    <div class="fila" style="align-items: center;">
+      <div class="donut fijo" [style.background]="fondoDonut"></div>
+      <div class="leyenda">
+        @for (e of porEstado; track e.estado) {
+          <div><i [style.background]="e.color"></i>{{ e.estado }}: {{ e.cantidad }} %</div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Servicios más solicitados</h3>
+  @for (s of serviciosTop; track s.nombre) {
+    <div class="hbar">
+      <span class="nombre">{{ s.nombre }}</span>
+      <div class="barra" [style.width.px]="(s.cantidad / maximoServicio) * 320"></div>
+      <small>{{ s.cantidad }}</small>
+    </div>
+  }
+</div>

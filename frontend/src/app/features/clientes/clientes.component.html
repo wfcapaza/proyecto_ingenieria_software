@@ -1,0 +1,95 @@
+<h2>Clientes y vehículos</h2>
+
+<div class="dos-col">
+  <div>
+    <div class="card">
+      <div class="fila">
+        <div><label>Buscar cliente</label><input [(ngModel)]="buscar" placeholder="Nombre o documento"></div>
+        <div class="fijo"><button class="btn btn-nar" (click)="mostrarForm = !mostrarForm">+ Nuevo cliente</button></div>
+      </div>
+    </div>
+
+    @if (mostrarForm) {
+      <form class="card" [formGroup]="form" (ngSubmit)="guardar()">
+        <h3>Nuevo cliente</h3>
+        <div class="fila">
+          <div class="fijo" style="width: 110px;"><label>Tipo</label>
+            <select formControlName="tipoDocumento"><option>DNI</option><option>RUC</option><option>CE</option></select>
+          </div>
+          <div><label>N.º de documento</label><input formControlName="numeroDocumento">
+            @if (invalido('numeroDocumento')) { <span class="error">Documento inválido</span> }
+          </div>
+        </div>
+        <div class="campo" style="margin-top: 12px;"><label>Nombres</label><input formControlName="nombres">
+          @if (invalido('nombres')) { <span class="error">Los nombres son obligatorios</span> }
+        </div>
+        <div class="fila">
+          <div><label>Teléfono</label><input formControlName="telefono"></div>
+          <div><label>Correo</label><input formControlName="correo">
+            @if (invalido('correo')) { <span class="error">Correo inválido</span> }
+          </div>
+        </div>
+        <div class="campo" style="margin-top: 12px;"><label>Dirección</label><input formControlName="direccion"></div>
+        <div class="acciones">
+          <button class="btn btn-sec" type="button" (click)="mostrarForm = false">Cancelar</button>
+          <button class="btn" type="submit" [disabled]="form.invalid">Guardar cliente</button>
+        </div>
+      </form>
+    }
+
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Documento</th><th>Cliente</th><th>Teléfono</th></tr></thead>
+        <tbody>
+          @for (c of filtrados; track c.id) {
+            <tr [class.elegida]="c.id === elegido.id" (click)="elegir(c)" style="cursor: pointer;">
+              <td>{{ c.documento }}</td><td>{{ c.nombres }}</td><td>{{ c.telefono }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <small>Mostrando {{ filtrados.length }} de {{ clientes.length }} clientes</small>
+  </div>
+
+  <div class="card">
+    <h3>Ficha del cliente</h3>
+    <p><strong>{{ elegido.nombres }}</strong> · DNI {{ elegido.documento }}</p>
+    <p>Teléfono: {{ elegido.telefono }}<br>Correo: {{ elegido.correo }}<br>Dirección: {{ elegido.direccion }}</p>
+    <div class="acciones" style="justify-content: flex-start;">
+      <button class="btn btn-sec btn-peq">Editar cliente</button>
+    </div>
+
+    <h3 style="margin-top: 18px;">Vehículos</h3>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Placa</th><th>Marca y modelo</th><th>Año</th></tr></thead>
+        <tbody>
+          @for (v of vehiculosDelCliente; track v.placa) {
+            <tr><td>{{ v.placa }}</td><td>{{ v.marca }} {{ v.modelo }}</td><td>{{ v.anio }}</td></tr>
+          } @empty {
+            <tr><td colspan="3">Sin vehículos registrados</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button class="btn btn-nar btn-peq">+ Vehículo</button>
+
+    <h3 style="margin-top: 18px;">Historial de servicios</h3>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Orden</th><th>Placa</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody>
+          @for (h of historialDelCliente; track h.id) {
+            <tr>
+              <td><a [routerLink]="['/ordenes', h.id]">OS-{{ h.id }}</a></td><td>{{ h.placa }}</td><td>{{ h.fecha }}</td>
+              <td><span class="badge" [class]="'badge ' + claseEstado(h.estado)">{{ h.estado }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4">Sin servicios anteriores</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

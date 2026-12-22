@@ -1,0 +1,83 @@
+<h2>Nueva orden de servicio</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <div class="card">
+    <h3>1. Cliente y vehículo</h3>
+    <div class="fila">
+      <div><label>Cliente</label>
+        <select formControlName="cliente"><option value="">Seleccione…</option>@for (c of clientes; track c) { <option>{{ c }}</option> }</select>
+        @if (invalido('cliente')) { <span class="error">Seleccione un cliente</span> }
+      </div>
+      <div><label>Vehículo</label>
+        <select formControlName="vehiculo"><option value="">Seleccione…</option>@for (v of vehiculos; track v) { <option>{{ v }}</option> }</select>
+        @if (invalido('vehiculo')) { <span class="error">Seleccione un vehículo</span> }
+      </div>
+      <div><label>Kilometraje</label><input type="number" formControlName="kilometraje">
+        @if (invalido('kilometraje')) { <span class="error">Debe ser un número mayor o igual a 0</span> }
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Recepción y diagnóstico</h3>
+    <div class="campo"><label>Falla reportada</label><textarea rows="3" formControlName="fallaReportada"></textarea>
+      @if (invalido('fallaReportada')) { <span class="error">Entre 10 y 500 caracteres</span> }
+    </div>
+    <div class="fila">
+      <div><label>Mecánico</label><select formControlName="mecanico">@for (m of mecanicos; track m) { <option>{{ m }}</option> }</select></div>
+      <div><label>Prioridad</label><select formControlName="prioridad"><option>Normal</option><option>Urgente</option></select></div>
+      <div><label>Entrega estimada</label><input type="date" formControlName="fechaEntregaEst"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>3. Servicios y repuestos</h3>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Servicio</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody>
+          @for (s of servicios; track $index) {
+            <tr>
+              <td><select [(ngModel)]="s.nombre" [ngModelOptions]="{standalone: true}">@for (c of catalogoServicios; track c.nombre) { <option>{{ c.nombre }}</option> }</select></td>
+              <td class="num"><input type="number" style="width: 70px;" [(ngModel)]="s.cantidad" [ngModelOptions]="{standalone: true}"></td>
+              <td class="num"><input type="number" style="width: 90px;" [(ngModel)]="s.precio" [ngModelOptions]="{standalone: true}"></td>
+              <td class="num">{{ (s.cantidad * s.precio).toFixed(2) }}</td>
+              <td><button type="button" class="btn btn-pel btn-peq" (click)="quitarServicio($index)">Quitar</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-peq" (click)="agregarServicio()">+ Servicio</button>
+
+    <div class="tabla-wrap" style="margin-top: 14px;">
+      <table>
+        <thead><tr><th>Repuesto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody>
+          @for (r of repuestos; track $index) {
+            <tr>
+              <td><select [(ngModel)]="r.nombre" [ngModelOptions]="{standalone: true}">@for (c of catalogoRepuestos; track c.nombre) { <option>{{ c.nombre }}</option> }</select></td>
+              <td class="num"><input type="number" style="width: 70px;" [(ngModel)]="r.cantidad" [ngModelOptions]="{standalone: true}"></td>
+              <td class="num"><input type="number" style="width: 90px;" [(ngModel)]="r.precio" [ngModelOptions]="{standalone: true}"></td>
+              <td class="num">{{ (r.cantidad * r.precio).toFixed(2) }}</td>
+              <td><button type="button" class="btn btn-pel btn-peq" (click)="quitarRepuesto($index)">Quitar</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn btn-nar btn-peq" (click)="agregarRepuesto()">+ Repuesto</button>
+    <p class="ayuda">TODO: validar que la cantidad no supere el stock disponible.</p>
+  </div>
+
+  <div class="card resumen-costos">
+    <h3>Resumen de costos</h3>
+    <div><span>Servicios</span><span>S/ {{ totalServicios.toFixed(2) }}</span></div>
+    <div><span>Repuestos</span><span>S/ {{ totalRepuestos.toFixed(2) }}</span></div>
+    <div class="total"><span>Total estimado</span><span>S/ {{ total.toFixed(2) }}</span></div>
+    <div class="acciones">
+      <button type="button" class="btn btn-sec" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="btn" [disabled]="form.invalid">Guardar orden</button>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,47 @@
+<h2>Repuestos e inventario</h2>
+
+<div class="card">
+  <div class="fila">
+    <div><label>Buscar</label><input [(ngModel)]="buscar" placeholder="Código o nombre"></div>
+    <div><label>Categoría</label>
+      <select [(ngModel)]="categoria"><option value="">Todas</option>@for (c of categorias; track c) { <option [value]="c">{{ c }}</option> }</select>
+    </div>
+    <div class="fijo"><label><input type="checkbox" style="width: auto;" [(ngModel)]="soloBajos"> Solo stock bajo</label></div>
+  </div>
+</div>
+
+<div class="tabla-wrap">
+  <table>
+    <thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="num">Stock</th><th class="num">Mínimo</th><th class="num">Precio</th><th>Estado</th></tr></thead>
+    <tbody>
+      @for (r of filtrados; track r.codigo) {
+        <tr>
+          <td>{{ r.codigo }}</td><td>{{ r.nombre }}</td><td>{{ r.categoria }}</td>
+          <td class="num">{{ r.stock }}</td><td class="num">{{ r.minimo }}</td><td class="num">{{ r.precio.toFixed(2) }}</td>
+          <td>@if (esBajo(r)) { <span class="badge bajo">Stock bajo</span> } @else { <span class="badge normal">Normal</span> }</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">No hay repuestos con ese filtro</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<form class="card" [formGroup]="form" (ngSubmit)="guardar()">
+  <h3>Nuevo repuesto (alta y edición)</h3>
+  <div class="fila">
+    <div><label>Código</label><input formControlName="codigo">@if (invalido('codigo')) { <span class="error">Obligatorio</span> }</div>
+    <div><label>Nombre</label><input formControlName="nombre">@if (invalido('nombre')) { <span class="error">Obligatorio</span> }</div>
+    <div><label>Categoría</label><input formControlName="categoria"></div>
+    <div><label>Precio de venta (S/)</label><input type="number" formControlName="precioVenta">@if (invalido('precioVenta')) { <span class="error">Debe ser mayor a 0</span> }</div>
+  </div>
+  <div class="fila" style="margin-top: 12px;">
+    <div><label>Stock actual</label><input type="number" formControlName="stock">@if (invalido('stock')) { <span class="error">No puede ser negativo</span> }</div>
+    <div><label>Stock mínimo</label><input type="number" formControlName="stockMinimo"></div>
+    <div class="ayuda">Se marca en rojo cuando el stock es menor al mínimo</div>
+  </div>
+  <div class="acciones">
+    <button class="btn btn-sec" type="reset">Cancelar</button>
+    <button class="btn" type="submit" [disabled]="form.invalid">Guardar repuesto</button>
+  </div>
+</form>

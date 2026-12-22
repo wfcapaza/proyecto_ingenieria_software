@@ -1,0 +1,42 @@
+<div class="login">
+  <section class="login-marca">
+    <h1>AutoTaller</h1>
+    <p>Gestión de taller mecánico</p>
+    <ul>
+      <li>Órdenes de servicio</li>
+      <li>Clientes, vehículos y repuestos</li>
+      <li>Reportes y dashboard</li>
+    </ul>
+  </section>
+
+  <section class="login-form">
+    <form class="login-caja" [formGroup]="form" (ngSubmit)="ingresar()">
+      <h2>Iniciar sesión</h2>
+      <p class="ayuda">Ingrese con su cuenta del taller</p>
+
+      @if (error) {
+        <div class="aviso-error">{{ error }}</div>
+      }
+
+      <div class="campo">
+        <label for="correo">Correo</label>
+        <input id="correo" type="text" formControlName="correo" placeholder="usuario@taller.test">
+        @if (invalido('correo')) { <span class="error">Ingrese un correo válido</span> }
+      </div>
+
+      <div class="campo">
+        <label for="password">Contraseña</label>
+        <input id="password" [type]="mostrarClave ? 'text' : 'password'" formControlName="password">
+        @if (invalido('password')) { <span class="error">La contraseña es obligatoria</span> }
+        <label style="margin-top: 6px; font-weight: 400;">
+          <input type="checkbox" style="width: auto;" (change)="mostrarClave = !mostrarClave"> Mostrar contraseña
+        </label>
+      </div>
+
+      <button class="btn" type="submit" [disabled]="form.invalid || cargando">
+        {{ cargando ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+      <p class="ayuda" style="text-align: center; margin-top: 12px;">¿Olvidó su contraseña? Consulte al administrador</p>
+    </form>
+  </section>
+</div>
